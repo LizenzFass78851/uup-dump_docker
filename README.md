@@ -31,8 +31,8 @@ nano docker-compose.yml # if you want to override any default value
 docker compose up -d --build
 ```
 
-## information
+## Information
 
-- The [uupdump sta source code](https://github.com/LizenzFass78851/uup-dump_website/tree/sta) comes from the MDL forums
-
-- The idea of merging this with docker is mine and not related to the uupdump developers
+> [!NOTE]
+> - The [uupdump `sta` source code](https://github.com/LizenzFass78851/uup-dump_website/tree/sta) comes from the MDL forums.
+> - The idea of integrating uupdump with Docker is mine and is not affiliated with the uupdump developers.
