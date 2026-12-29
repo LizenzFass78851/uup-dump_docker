@@ -179,37 +179,13 @@ jobs:
           retention-days: 1
           compression-level: 0
 
-      - name: Test - start
-        env:
-          PLATFORM: "${{ matrix.arch.platform }}"
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            IMAGE=$(echo "${{ steps.meta.outputs.tags }}" | head -n1)
-          else
-            IMAGE=$(echo "${{ steps.image_name_lower.outputs.full_image_name_lower }}@${{ steps.prebuild.outputs.digest }}" | head -n1)
-          fi
-          sudo docker run -t -d \
-          --name ${{ env.CONTAINER_NAME }} --platform ${PLATFORM%%,*} \
-          ${IMAGE}
-      - name: Test - check logs
-        continue-on-error: ${{ github.event_name != 'pull_request' }}
-        uses: crazy-max/.github/.github/actions/container-logs-check@main
+      - name: Test container
+        uses: ./.github/actions/container-test
         with:
-          name: ${{ env.CONTAINER_NAME }}
-          log_check: "Successfully written build information to the disk."
-          timeout: 120
-      - name: Test - show logs
-        if: always()
-        run: |
-          sudo docker logs "${{ env.CONTAINER_NAME }}" || true
-      - name: Test - stop and remove
-        if: always()
-        run: |
-          sudo docker stop -t 10 "${{ env.CONTAINER_NAME }}" \
-            || sudo docker stop -s SIGKILL -t 10 "${{ env.CONTAINER_NAME }}" \
-            || true
-
-          sudo docker rm -f "${{ env.CONTAINER_NAME }}" || true
+          image: ${{ github.event_name == 'pull_request' && steps.meta.outputs.tags || format('{0}@{1}', steps.image_name_lower.outputs.full_image_name_lower, steps.prebuild.outputs.digest) }}
+          platform: ${{ matrix.arch.platform }}
+          container-name: ${{ env.CONTAINER_NAME }}
+          pull-request: ${{ github.event_name == 'pull_request' }}
 
   merge_manifests:
     needs: [prepare_matrix, build_matrix]
